@@ -79,6 +79,10 @@ public class Main {
 
             winner = validator.validateAttackerAndGoalkeeper(attackerDirection, goalkeeperDirection);
 
+            // 결과가 나올 때 슛 방향과 골키퍼 방향 공개
+            System.out.println();
+            System.out.println("(슛 방향: " + attackerDirection + " / 카시야스가 몸을 날린 방향: " + goalkeeperDirection + ")");
+
             if(winner.equals("Attacker")) {
                 System.out.println("골~~~!!!"+ name+"선수 , 해냈습니다!");
                 System.out.println(" 🏆 스페인을 꺾고 대한민국이 월드컵 우승을 차지합니다!!!");
@@ -97,6 +101,10 @@ public class Main {
         defender.introduce(defenderName);
         String defenderType = defender.selectDefenderType();
         String skill = selectSkill();
+
+        // 결과가 나올 때 수비수 타입 공개
+        System.out.println();
+        System.out.println("(" + defenderName + " 선수는 " + defenderType + " 수비수였습니다)");
         return validator.validateAttackerAndDefender(skill , defenderType);
     }
 
