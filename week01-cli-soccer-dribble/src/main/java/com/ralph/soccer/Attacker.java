@@ -2,12 +2,14 @@ package com.ralph.soccer;
 
 public class Attacker extends Person{
 
-//    public String name;
+    public Attacker(String name){
+        super(name);
+    }
 
     @Override
-    public void introduce(String name){
+    public void introduce(){
         System.out.println();
-        System.out.println("대한민국의 희망, " + name + " 선수가 공을 잡았습니다!");
+        System.out.println("대한민국의 희망, " + this.getName() + " 선수가 공을 잡았습니다!");
         System.out.println("스페인 골문을 향해 달려갑니다!");
         System.out.println();
     }

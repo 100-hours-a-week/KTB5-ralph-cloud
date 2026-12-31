@@ -1,5 +1,15 @@
 package com.ralph.soccer;
 
 public abstract class Person {
-    public abstract void introduce(String name);
+
+    private final String name;
+
+    Person(String name){
+        this.name=name;
+    }
+    public String getName(){
+        return name;
+    }
+
+    public abstract void introduce();
 }
