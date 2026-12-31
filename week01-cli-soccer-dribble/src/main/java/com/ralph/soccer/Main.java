@@ -39,7 +39,7 @@ public class Main {
             chances-=1;
             System.out.println();
             System.out.println("아~ , " +name+ "선수, 푸욜 선수에게 막힙니다...");
-            System.out.println("🏆 월드컵 우승의 꿈이 첫 관문에서 멈춥니다.");
+            System.out.println("월드컵 우승의 꿈이 첫 관문에서 멈춥니다.");
         }
 
         // 3. 두 번째 수비수 등장 + 공격자가 어떤 개인기를 할지 입력
@@ -87,12 +87,12 @@ public class Main {
 
             if(winner.equals("Attacker")) {
                 System.out.println("골~~~!!!"+ name+"선수 , 해냈습니다!");
-                System.out.println(" 🏆 스페인을 꺾고 대한민국이 월드컵 우승을 차지합니다!!!");
+                System.out.println("스페인을 꺾고 대한민국이 월드컵 우승을 차지합니다!!!");
             }
             else {
                 chances-=1;
                 System.out.println("아~ "+name+"선수의 슛! 카시야스 골키퍼가 막아냅니다!");
-                System.out.println("경기 종료! 대한민국, 😱 우승 문턱에서 아쉽게 멈춥니다.");
+                System.out.println("경기 종료! 대한민국, 우승 문턱에서 아쉽게 멈춥니다.");
             }
         }
 
