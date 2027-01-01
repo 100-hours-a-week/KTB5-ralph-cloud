@@ -1,13 +1,13 @@
 package com.ralph.soccer;
 import java.io.*;
+import java.util.Random;
 
 public class Main {
 
-    public static Defender defender1 = new Defender("푸욜");
-    public static Defender defender2 = new Defender("라모스");
+    public static Defender defender1;
+    public static Defender defender2;
     public static Goalkeeper goalkeeper = new Goalkeeper("카시야스");
     public static BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-    public static Validator validator = new Validator();
 
     static void main() throws Exception{
 
@@ -24,11 +24,11 @@ public class Main {
         String name =  br.readLine();
         Attacker attacker = new Attacker(name);
         attacker.introduce();
-        chances=1;
 
 
         // 2. 첫 번째 수비수 등장 + 공격자가 어떤 개인기를 할지 입력
-        String winner = playRound(defender1 , attacker);
+        defender1 = createDefender("푸욜");
+        String winner = playRound(defender1, attacker);
 
         if(winner.equals("Attacker")) {
             System.out.println();
@@ -36,14 +36,17 @@ public class Main {
             System.out.println("이제 남은 수비수는 단 한 명!");
         }
         else {
-            chances-=1;
             System.out.println();
             System.out.println("아~ , " +name+ "선수, 푸욜 선수에게 막힙니다...");
             System.out.println("월드컵 우승의 꿈이 첫 관문에서 멈춥니다.");
+            System.out.println();
+            System.out.println("게임 종료");
+            return;
         }
 
         // 3. 두 번째 수비수 등장 + 공격자가 어떤 개인기를 할지 입력
-        if(chances==1){
+
+            defender2=createDefender("라모스");
             winner = playRound(defender2,attacker);
 
             if(winner.equals("Attacker")) {
@@ -52,20 +55,15 @@ public class Main {
                 System.out.println("이제 골키퍼와 1대1 찬스!");
             }
             else {
-                chances-=1;
                 System.out.println();
                 System.out.println("아~ , " +name+ "선수, 라모스 선수에게 막힙니다...");
                 System.out.println("골키퍼를 눈앞에 두고 월드컵 우승의 꿈이 멈춥니다.");
+                System.out.println();
+                System.out.println("게임 종료");
+                return;
             }
-        }else {
-            System.out.println();
-            System.out.println("게임 종료");
-        }
-
-
 
         // 4. 골키퍼 등장 + 공격자가 골대의 어디 방향으로 찰지 입력
-        if(chances==1){
             goalkeeper.introduce();
             String goalkeeperDirection = goalkeeper.selectDirection();
 
@@ -79,7 +77,7 @@ public class Main {
                 attackerDirection = attacker.askDirection(br.readLine());
             }
 
-            winner = validator.validateAttackerAndGoalkeeper(attackerDirection, goalkeeperDirection);
+            winner = goalkeeper.block(goalkeeperDirection,attackerDirection);
 
             // 결과가 나올 때 슛 방향과 골키퍼 방향 공개
             System.out.println();
@@ -90,24 +88,30 @@ public class Main {
                 System.out.println("스페인을 꺾고 대한민국이 월드컵 우승을 차지합니다!!!");
             }
             else {
-                chances-=1;
                 System.out.println("아~ "+name+"선수의 슛! 카시야스 골키퍼가 막아냅니다!");
                 System.out.println("경기 종료! 대한민국, 우승 문턱에서 아쉽게 멈춥니다.");
+                System.out.println();
+                System.out.println("게임 종료");
             }
-        }
+    }
 
+    public static Defender createDefender(String name){
+        Random rd = new Random();
+        if(rd.nextInt(2)==0){
+            return new Tackler(name);
+        }else {
+            return new Blocker(name);
+        }
     }
 
     // 중복되는 코드를 없애기 위해 메서드를 생성
     public static String playRound(Defender defender , Attacker attacker) throws Exception{
         defender.introduce();
-        String defenderType = defender.getDefenderType();
         String skill = selectSkill(attacker);
 
         // 결과가 나올 때 수비수 타입 공개
-        System.out.println();
-        System.out.println("(" + defender.getName() + " 선수는 " + defenderType + " 수비수였습니다)");
-        return validator.validateAttackerAndDefender(skill , defenderType);
+        System.out.println("(" + defender.getName() + " 선수는 " + defender.getDefenderType() + " 수비수였습니다)");
+        return defender.block(skill);
     }
 
 
@@ -123,6 +127,8 @@ public class Main {
         }
         return skill;
     }
+
+
 
 
 }
