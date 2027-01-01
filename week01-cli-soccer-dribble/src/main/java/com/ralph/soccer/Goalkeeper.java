@@ -21,4 +21,13 @@ public class Goalkeeper extends Person{
     public String selectDirection(){
         return DIRECTION[rd.nextInt(DIRECTION.length)];
     }
+
+    public String block(String goalkeeperDirection,String attackerDirection){
+        if(attackerDirection.equals(goalkeeperDirection)){
+            return "Goalkeeper";
+        }else{
+            return "Attacker";
+        }
+    }
 }
+
