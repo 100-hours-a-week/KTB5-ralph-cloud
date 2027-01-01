@@ -1,7 +1,10 @@
 package com.ralph.soccer;
+
 import java.util.Random;
 
 public abstract class Defender extends Person {
+
+    Random rd = new Random();
 
     Defender(String name) {
         super(name);
@@ -15,5 +18,19 @@ public abstract class Defender extends Person {
 
     public abstract String getDefenderType();
 
-    public abstract String block(String skill);
+    public abstract String getWeakSkill();
+
+    public String block(String skill) {
+        if (skill.equals("알까기")) {
+            if (rd.nextInt(2) == 0) {
+                return "Attacker";
+            } else {
+                return "Defender";
+            }
+        }else if(skill.equals(getWeakSkill())){
+            return "Attacker";
+        }else{
+            return "Defender";
+        }
+    }
 }
