@@ -52,6 +52,8 @@
 
 ### 클래스 구성
 
+#### 2차 상속 적용 전
+
 | 클래스 | 역할 | 주요 기능 |
 |---|---|---|
 | Person | 모든 선수의 추상 부모 | 이름 보관, 등장 소개 (추상 메서드) |
@@ -62,6 +64,19 @@
 | Message | 출력 문구 모음 | 게임 소개·메뉴·오류 문구 상수 |
 | Main | 게임 진행 | 라운드 진행, 입력 처리, 결과 출력 |
 
+#### 2차 상속 적용 후
+
+| 클래스 | 역할 | 주요 기능 |
+|---|---|---|
+| Person | 모든 선수의 추상 부모 | 이름 보관, 등장 소개 (추상 메서드) |
+| Attacker | 사용자가 조작하는 공격수 | 개인기 선택, 슛 방향 선택 |
+| Defender | 돌파를 막는 수비수의 추상 부모 | 개인기 상성 판정 (block), 수비수 타입·약점 개인기 (추상 메서드) |
+| Tackler | 태클형 수비수 | 약점 개인기: 헛다리 짚기 |
+| Blocker | 몸싸움형 수비수 | 약점 개인기: 치고 달리기 |
+| Goalkeeper | 마지막 관문 골키퍼 | 막을 방향 랜덤 선택, 골 여부 판정 (block) |
+| Message | 출력 문구 모음 | 게임 소개·메뉴·오류 문구 상수 |
+| Main | 게임 진행 | 라운드 진행, 수비수 타입 랜덤 생성, 입력 처리, 결과 출력 |
+
 </details>
 
 <details>
@@ -69,7 +84,13 @@
 
 ### UML 클래스 다이어그램
 
+#### 2차 상속 적용 전
+
 ![1주차 UML 클래스 다이어그램](./week01-cli-soccer-dribble/images/week1-uml.png)
+
+#### 2차 상속 적용 후
+
+![1주차 UML 클래스 다이어그램 - 2차 상속 적용 후](./week01-cli-soccer-dribble/images/week1-uml-inheritance.png)
 
 </details>
 
@@ -125,7 +146,51 @@
 - 클래스를 나누는 것만으로는 객체지향이 아니다. 객체가 자신의 정보를 필드로 갖고, 그 정보를 다루는 일은 객체 스스로 맡아야 한다.
 
 ### 5. 다음에 해볼 것
-- 추가 과제인 "2차 상속"과 "간단한 스레드 구현"도 반영해 볼 것이다.
+- [x] 추가 과제: 2차 상속
+- [ ] 추가 과제: 간단한 스레드 구현
+
+### 6. 2차 상속 적용 후 바뀐 판단
+
+#### Validator가 사라진 이유
+- 기존에는 "수비수와 공격수", "공격수와 골키퍼" 사이의 대결 결과를 Validator 클래스의 validateAttackerAndDefender()와 validateAttackerAndGoalkeeper()로 판정했다.
+- 회고 1번의 "판정 로직을 Validator로 분리"에 적었듯이, 판정 메서드가 Attacker, Defender, Goalkeeper 중 어느 한 곳의 책임은 아니라고 판단해서 Validator라는 클래스를 따로 만들었다.
+- 이제는 Defender의 block()과 Goalkeeper의 block()을 구현해서 각 선수가 직접 대결 결과를 판정하도록 바꾸고, Validator는 지웠다.
+
+> ❓ **그러면 2차 상속 하기 전에도 Validator 클래스 만들지 말고 그냥 Defender 랑 Goalkeeper 클래스에서 block() 메서드 구현했으면 되는 것 아닌가?**
+>
+> - 처음 코드를 작성했을 때도 block()을 Defender와 Goalkeeper에 두는 것 자체는 가능했다.
+> - 하지만 그때는 선수 클래스에 필드가 없었고, 수비수 타입과 골키퍼 방향 같은 정보는 Main이 들고 있다가 파라미터로 넘겨줬다.
+> - 그래서 block()을 선수 클래스에 두더라도 defender.block(skill, defenderType), goalkeeper.block(goalkeeperDirection, attackerDirection)처럼 필요한 값을 전부 밖에서 받아야 했다. 선수 클래스 안에 있지만 자기 정보는 하나도 쓰지 않고, Main이 넘겨준 값을 비교할 뿐이었다.
+> - 어느 클래스에 있어도 하는 일이 같으니 판정 메서드를 굳이 선수 클래스에 넣을 이유가 없다고 봤고, 차라리 검증을 담당하는 메서드를 한 클래스에 모아 두는 게 맞다고 생각해서 Validator를 만들었다.
+> - 2차 상속 이후에는 수비수가 자기 정보를 직접 갖게 됐다. Tackler와 Blocker가 각자의 약점을 getWeakSkill()로 알고 있어서, 판정에 필요한 정보를 밖에서 받을 필요가 없어졌다. 그래서 수비수 판정을 Defender의 block()으로 옮겼다.
+> - 골키퍼 판정도 막는 주체인 Goalkeeper의 block()으로 옮기면서 Validator를 지웠다.
+
+#### 2차 상속 대상으로 수비수 타입을 고른 이유
+- 추가 과제인 2차 상속을 적용하기 위해, 기존 상속 구조(Person → Attacker·Defender·Goalkeeper) 중 어디를 한 단계 더 나눌지 고민했다.
+- 기존에는 "태클형"과 "몸싸움형"이 서로 다르게 행동하는 게 없어서 서브클래스 대신 값으로 표현했다.
+- 하지만 판정을 Defender의 block()으로 옮기면서, 타입에 따라 막을 수 있는 개인기가 달라졌다. 태클형은 헛다리 짚기에, 몸싸움형은 치고 달리기에 약하다.
+- 타입마다 행동이 달라졌으니 서브클래스로 나눌 이유가 생겼고, 그래서 Defender를 Tackler(태클형)와 Blocker(몸싸움형)로 나눴다.
+
+#### Defender를 추상 클래스로 바꾼 이유
+- getDefenderType()과 getWeakSkill()을 추상 메서드로 만들고 싶었다.
+- 수비수의 타입과 약점은 Tackler인지 Blocker인지가 정해져야 알 수 있어서, Defender에서는 구현할 수 없었다. 그래서 선언만 해 두고 자식 클래스가 반드시 구현하도록 했다.
+- 추상 메서드가 있으면 클래스도 추상 클래스여야 하므로 Defender를 추상 클래스로 바꿨다.
+
+#### block()은 Defender에, getDefenderType() 와 getWeakSkill()만 추상 메서드로 둔 이유
+- Defender 클래스의 block()은 수비수와 공격수 사이의 대결을 판정하는 역할이다.
+- 판정 흐름은 "알까기면 50% 확률, 약점 개인기면 돌파, 그 외에는 막힘"으로 Tackler와 Blocker 모두 같고, 타입마다 다른 건 약점 개인기 하나뿐이다.
+- 그래서 block()은 Tackler와 Blocker에서 각각 오버라이딩할 필요가 없다고 판단해 Defender에 한 번만 구현했고, 타입마다 달라지는 약점만 getWeakSkill()로 자식 클래스가 알려 주도록 했다.
+
+#### Goalkeeper에 block()이 생긴 이유
+- Goalkeeper는 Defender를 상속받지 않고 Person을 직접 상속받는 클래스다.
+- 기존 Validator의 validateAttackerAndGoalkeeper()가 하던 골키퍼와 공격수 사이의 대결 판정을, 막는 주체인 Goalkeeper가 직접 하도록 block()을 구현했다.
+- Defender의 block()과 이름은 같지만, 상속 관계가 없어서 오버라이딩한 것이 아니라 Goalkeeper에 따로 만든 메서드다. 수비수와 골키퍼 모두 공격수를 "막는" 역할이라 같은 이름을 붙였다.
+
+#### 어려웠던 점: block()을 추상 메서드로 뒀다가 부모로 올린 과정
+- 처음에는 Defender의 block()을 추상 메서드로 선언하고, getWeakSkill() 없이 Tackler와 Blocker가 각자 block()을 오버라이딩해서 판정 로직을 직접 구현했다.
+- 그런데 구현하고 보니 알까기일 때 50% 확률로 승패를 정하는 처리가 Tackler와 Blocker에 똑같이 들어가 있었다. 두 클래스에서 다른 건 어떤 개인기에 약한지뿐이었다.
+- 중복되는 코드를 없애기 위해 block()을 Defender의 일반 메서드로 바꿔 판정 흐름을 부모 클래스로 올리고, 타입마다 다른 약점만 getWeakSkill() 추상 메서드로 만들어 자식 클래스가 알려 주도록 했다.
+- 이렇게 바꾸고 나니 알까기 확률 같은 판정 규칙이 바뀌어도 Defender 한 곳만 고치면 된다.
 
 </details>
 
