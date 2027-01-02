@@ -8,10 +8,11 @@ public class Main {
     public static Defender defender2;
     public static Goalkeeper goalkeeper = new Goalkeeper("카시야스");
     public static BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+    public static MatchTimer matchTimer = new MatchTimer();
 
     static void main() throws Exception{
 
-        int chances ;
+        Thread thread = new Thread(matchTimer);
 
         // 0 . 게임 방법 및 상황 부여
         System.out.println(Message.GAME_TITLE);
@@ -21,10 +22,13 @@ public class Main {
 
         // 1 . 사용자가 입장 + 사용자 이름 입력 받기
         System.out.print("선수 이름을 입력하세요 > ");
+        matchTimer.setGameState("사용자 이름 입력 단계");
         String name =  br.readLine();
+        matchTimer.setGameState("");
         Attacker attacker = new Attacker(name);
         attacker.introduce();
 
+        thread.start();
 
         // 2. 첫 번째 수비수 등장 + 공격자가 어떤 개인기를 할지 입력
         defender1 = createDefender("푸욜");
@@ -36,12 +40,13 @@ public class Main {
             System.out.println("이제 남은 수비수는 단 한 명!");
         }
         else {
+            thread.interrupt();
             System.out.println();
             System.out.println("아~ , " +name+ "선수, 푸욜 선수에게 막힙니다...");
             System.out.println("월드컵 우승의 꿈이 첫 관문에서 멈춥니다.");
             System.out.println();
             System.out.println("게임 종료");
-            return;
+            System.exit(0);
         }
 
         // 3. 두 번째 수비수 등장 + 공격자가 어떤 개인기를 할지 입력
@@ -55,12 +60,13 @@ public class Main {
                 System.out.println("이제 골키퍼와 1대1 찬스!");
             }
             else {
+                thread.interrupt();
                 System.out.println();
                 System.out.println("아~ , " +name+ "선수, 라모스 선수에게 막힙니다...");
                 System.out.println("골키퍼를 눈앞에 두고 월드컵 우승의 꿈이 멈춥니다.");
                 System.out.println();
                 System.out.println("게임 종료");
-                return;
+                System.exit(0);
             }
 
         // 4. 골키퍼 등장 + 공격자가 골대의 어디 방향으로 찰지 입력
@@ -68,7 +74,9 @@ public class Main {
             String goalkeeperDirection = goalkeeper.selectDirection();
 
             System.out.print(Message.DIRECTION_MENU);
+            matchTimer.setGameState("슛 할 방향 선택 단계");
             String attackerDirection = attacker.askDirection(br.readLine());
+        matchTimer.setGameState("");
 
             while(attackerDirection.equals("")){
                 System.out.println();
@@ -86,12 +94,15 @@ public class Main {
             if(winner.equals("Attacker")) {
                 System.out.println("골~~~!!!"+ name+"선수 , 해냈습니다!");
                 System.out.println("스페인을 꺾고 대한민국이 월드컵 우승을 차지합니다!!!");
+                System.exit(0);
             }
             else {
+                thread.interrupt();
                 System.out.println("아~ "+name+"선수의 슛! 카시야스 골키퍼가 막아냅니다!");
                 System.out.println("경기 종료! 대한민국, 우승 문턱에서 아쉽게 멈춥니다.");
                 System.out.println();
                 System.out.println("게임 종료");
+                System.exit(0);
             }
     }
 
@@ -117,7 +128,9 @@ public class Main {
 
     public static String selectSkill(Attacker attacker) throws Exception {
         System.out.print(Message.SKILL_MENU);
+        matchTimer.setGameState("사용할 스킬 입력 단계");
         String skill = attacker.useSkill(br.readLine());
+        matchTimer.setGameState("");
 
         while(skill.equals("")){
             System.out.println();
